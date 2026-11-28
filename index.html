@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Irfan Andi Gafur, M.Pd.">
+<meta name="robots" content="noindex,nofollow">
+<title>Pernyataan Pengguna Asisten SPJ BOSP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: satu kolom formulir bernomor (data operator → pernyataan → tanda tangan), lalu halaman selesai berisi 3 kartu unduhan. Tanpa kode akses. */
+:root{
+  --bg:#f3f1ea; --paper:#fffdf8; --ink:#17202e; --muted:#5d6675; --line:#dcd6c8; --sunk:#efeadd;
+  --navy:#13284a; --accent:#1d4f8f; --accent-soft:#e2eaf5; --gold:#b8892b; --gold-soft:#f6ecd4;
+  --ok:#1f7a4a; --ok-soft:#dff1e6; --err:#b3261e; --err-soft:#fbe3e0;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --paper:#161d28; --ink:#e8ebf0; --muted:#a2abb8; --line:#2c3646; --sunk:#1d2532;
+  --navy:#0b1830; --accent:#8db6ff; --accent-soft:#1d2e48; --gold:#e3b75a; --gold-soft:#3a2f17;
+  --ok:#72d3a0; --ok-soft:#163527; --err:#ff8f86; --err-soft:#3d1b18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --paper:#161d28; --ink:#e8ebf0; --muted:#a2abb8; --line:#2c3646; --sunk:#1d2532;
+  --navy:#0b1830; --accent:#8db6ff; --accent-soft:#1d2e48; --gold:#e3b75a; --gold-soft:#3a2f17;
+  --ok:#72d3a0; --ok-soft:#163527; --err:#ff8f86; --err-soft:#3d1b18; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--f-body);min-height:100vh}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+header .wrap{display:flex;gap:14px;align-items:center;padding-block:20px}
+.seal{width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);flex:none}
+.seal .ic{width:24px;height:24px}
+header h1{font:700 clamp(20px,3.2vw,26px)/1.15 var(--f-display);margin:0;letter-spacing:.005em}
+header p{margin:2px 0 0;color:#c8d3e4;font-size:13.5px}
+main.wrap{padding-block:28px 48px;display:grid;gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;gap:16px;box-shadow:0 1px 2px rgba(23,32,46,.04),0 10px 30px -18px rgba(23,32,46,.25);min-width:0}
+.card>*{min-width:0}
+.sec-n{display:flex;gap:12px;align-items:center}
+.sec-n .n{font:600 13px/1 var(--f-mono);width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;flex:none}
+h2{font:700 20px/1.25 var(--f-display);margin:0}
+.lede{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.grid .wide{grid-column:1/-1}
+.f{display:grid;gap:5px}
+.f label{font-size:13.5px;font-weight:600}
+.f .opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],select,textarea{width:100%;font:15px/1.4 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.bad,select.bad{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+.btn{font:600 15px/1 var(--f-body);display:inline-flex;gap:9px;align-items:center;justify-content:center;border-radius:10px;padding:13px 20px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;text-decoration:none}
+:root:not([data-theme="light"]) .btn{}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1408}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{font-size:13.5px;border-radius:9px;padding:9px 12px}
+.msg.err{background:var(--err-soft);color:var(--err)} .msg.ok{background:var(--ok-soft);color:var(--ok)}
+/* pernyataan */
+.stmt{counter-reset:p;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.stmt li{counter-increment:p;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.stmt li::before{content:counter(p);font:600 13px/1 var(--f-mono);color:var(--gold);width:26px;height:26px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center}
+.agree{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:14px;cursor:pointer;font-weight:600}
+.agree input{width:20px;height:20px;margin-top:2px;accent-color:var(--gold);flex:none}
+/* tanda tangan */
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.sig{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+.sig .who{font-weight:700} .sig .who small{display:block;font-weight:500;color:var(--muted)}
+.pad{position:relative;border:1.5px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;aspect-ratio:5/2;max-width:100%}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;cursor:crosshair}
+.pad .hint{position:absolute;inset:auto 0 10px;text-align:center;font-size:12.5px;color:#9a9284;pointer-events:none}
+.pad .base{position:absolute;left:12%;right:12%;bottom:34px;border-bottom:1px solid #d7d0c2;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.muted{color:var(--muted);font-size:13.5px}
+.done{text-align:center;justify-items:center}
+.done .seal{width:72px;height:72px;border-color:var(--ok);color:var(--ok)}
+.done .seal .ic{width:34px;height:34px}
+.dl-box{display:grid;gap:10px;width:100%;max-width:520px}
+.rb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--gold);background:var(--gold-soft);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink)}
+.rb:hover{filter:brightness(1.03)}
+.rb .seal{width:46px;height:46px}
+.rb b{display:block;font:700 17px/1.25 var(--f-display)}
+.rb span{color:var(--muted);font-size:13.5px}
+.rb .go{font-weight:600;color:var(--accent);white-space:nowrap}
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;width:100%}
+.dlc{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;grid-template-rows:auto auto 1fr auto;text-align:left;background:var(--paper)}
+.dlc .yr{font:700 28px/1 var(--f-display);color:var(--navy)}
+:root[data-theme="dark"] .dlc .yr{color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dlc .yr{color:var(--accent)}}
+.dlc p{margin:0;color:var(--muted);font-size:13.5px}
+.cfg-warn{background:var(--err-soft);color:var(--err);border-radius:10px;padding:10px 12px;font-size:13.5px}
+@media (max-width:560px){.rb{grid-template-columns:auto minmax(0,1fr)}.rb .go{grid-column:1/-1}}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer .wrap{padding-block:16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+footer b{color:var(--ink)}
+@media (max-width:520px){.card{padding:18px 16px}.btn{width:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.8 5 3.2-5 3.2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14 3v4.5h4.5"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="wrap">
+  <span class="seal"><svg class="ic"><use href="#i-shield"/></svg></span>
+  <div><h1>Pernyataan Pengguna Asisten SPJ BOSP</h1><p>Diisi oleh Operator ARKAS · Didesain oleh Irfan Andi Gafur, M.Pd.</p></div>
+</div></header>
+
+<!-- ======== FORMULIR ======== -->
+<main class="wrap" id="app">
+  <div class="card">
+    <p class="lede" style="color:var(--ink)">Asisten SPJ BOSP adalah aplikasi bantu yang dibagikan secara cuma-cuma untuk membantu menyusun SPJ dari data ARKAS. Sebelum mengunduh, <b>Operator ARKAS</b> cukup mengisi nama lengkap dan asal sekolah, mencentang pernyataan, lalu membubuhkan tanda tangan. Setelah dikirim, Anda langsung mendapat tautan unduhan <b>tiga aplikasi</b>: SPJ BOSP Reguler 2026, SPJ BOSP Reguler 2027, dan SPJ BOS Kinerja 2026.</p>
+    <div class="cfg-warn" id="cfgWarn" hidden>Alamat server belum diatur. Isi <code>API_URL</code> di file <code>config.js</code>.</div>
+  </div>
+
+  <form id="form" class="card" novalidate autocomplete="on" style="gap:26px">
+    <div style="display:grid;gap:14px">
+      <div class="sec-n"><span class="n">1</span><h2>Data Operator ARKAS</h2></div>
+      <div class="grid">
+        <div class="f wide"><label for="opNama">Nama lengkap <span class="opt">(beserta gelar, jika ada)</span></label><input type="text" id="opNama" name="operator_nama" required autocomplete="name" maxlength="120" placeholder="mis. Siti Aminah, S.Pd."></div>
+        <div class="f wide"><label for="sekolah">Asal sekolah</label><input type="text" id="sekolah" name="sekolah" required autocomplete="organization" maxlength="160" placeholder="mis. SMP Negeri 1 Contoh, Kab. Kampar"></div>
+        <div class="f wide" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="situs">Kosongkan isian ini</label><input type="text" id="situs" name="situs" tabindex="-1" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:14px">
+      <div class="sec-n"><span class="n">2</span><h2>Pernyataan</h2></div>
+      <p class="lede">Saya yang bertanda tangan di bawah ini, sebagai Operator ARKAS sekolah tersebut di atas, menyatakan bahwa:</p>
+      <ol class="stmt" id="stmtList"></ol>
+      <label class="agree"><input type="checkbox" id="agree" name="setuju" value="Ya" required><span>Saya telah membaca, memahami, dan menyetujui seluruh pernyataan di atas, serta menerima segala konsekuensi dari penggunaan aplikasi ini.</span></label>
+    </div>
+
+    <div style="display:grid;gap:14px">
+      <div class="sec-n"><span class="n">3</span><h2>Tanda tangan</h2></div>
+      <p class="muted" style="margin:0">Tanggal penandatanganan terisi otomatis: <b id="tglHariIni"></b>.</p>
+      <div class="sigs" style="grid-template-columns:minmax(0,520px)">
+        <div class="sig"><div class="who">Operator ARKAS<small id="sigOpName">Nama belum diisi</small></div>
+          <div class="pad" id="padOp"><span class="base"></span><canvas aria-label="Kotak tanda tangan Operator ARKAS"></canvas><span class="hint">Tanda tangan di sini dengan jari, pena, atau mouse</span></div>
+          <div class="row end"><button class="btn ghost" type="button" data-clear="padOp">Hapus tanda tangan</button></div></div>
+      </div>
+    </div>
+
+    <div class="msg err" id="formErr" role="alert" hidden></div>
+    <div class="row end"><button class="btn gold" type="submit" id="send"><svg class="ic"><use href="#i-pen"/></svg>Tanda tangani dan kirim pernyataan</button></div>
+  </form>
+</main>
+
+<!-- ======== SELESAI ======== -->
+<main class="wrap" id="done" hidden style="display:grid;gap:20px">
+  <div class="card done">
+    <span class="seal"><svg class="ic"><use href="#i-check"/></svg></span>
+    <h2>Pernyataan berhasil dikirim</h2>
+    <p class="lede" id="doneTxt">Terima kasih. Salinan PDF pernyataan sudah terunduh ke perangkat Anda. Silakan unduh ketiga aplikasi di bawah ini.</p>
+    <div class="dls" id="dlList"></div>
+    <a class="btn ghost" id="dlPdf" href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg>Buka PDF pernyataan</a>
+    <p class="muted" style="margin:0">Setiap aplikasi berupa satu file HTML. Buka dengan Chrome atau Edge, lalu isi profil sekolah di tab "Impor data". Pakai file 2027 untuk SPJ tahun anggaran 2027 (memuat SSH dan SBU 2027), dan file BOS Kinerja khusus untuk dana BOS Kinerja.</p>
+  </div>
+  <a class="rb" href="https://hyunirfan-dev.github.io/ruang-belajarr/" target="_blank" rel="noopener"><span class="seal"><svg class="ic"><use href="#i-play"/></svg></span><span><b>Kunjungi Ruang Belajar Seru</b><span>Media pembelajaran interaktif, game edukasi, dan video animasi karya Irfan Andi Gafur, M.Pd. Bebas dipakai untuk kelas Bapak/Ibu.</span></span><span class="go">Buka laman →</span></a>
+</main>
+
+<footer><div class="wrap"><span>Didesain oleh <b>Irfan Andi Gafur, M.Pd.</b></span><span style="display:flex;gap:16px;flex-wrap:wrap"><a href="https://hyunirfan-dev.github.io/ruang-belajarr/" target="_blank" rel="noopener" style="color:inherit">Ruang Belajar Seru</a><a href="admin.html" style="color:inherit">Admin</a></span></div></footer>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  /* ===== Pengaturan ===== */
+  const API = String(window.API_URL || '').trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API)) document.getElementById('cfgWarn').hidden = false;
+  // memanggil Google Apps Script; text/plain agar tidak memicu preflight CORS
+  async function run(action, ...args){
+    if (!API) throw new Error('Alamat server (API_URL) belum diatur di config.js.');
+    let res;
+    try { res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, args }), redirect: 'follow' }); }
+    catch (e) { throw new Error('Tidak dapat menghubungi server. Periksa koneksi internet.'); }
+    let j; try { j = await res.json(); } catch (e) { throw new Error('Jawaban server tidak terbaca. Pastikan Apps Script sudah di-deploy dengan akses "Siapa saja".'); }
+    if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan di server.');
+    return j.data;
+  }
+  const POIN = [
+    'Asisten SPJ BOSP adalah alat bantu penyusunan SPJ yang dibagikan secara cuma-cuma oleh Irfan Andi Gafur, M.Pd., bukan aplikasi resmi Kementerian, Dinas Pendidikan, maupun pemerintah daerah.',
+    'Seluruh data yang saya masukkan, dokumen yang dihasilkan, serta laporan dan SPJ yang disampaikan sepenuhnya menjadi tanggung jawab saya dan sekolah saya.',
+    'Saya wajib memeriksa kembali setiap hasil aplikasi (angka, kode kegiatan, kode rekening, pajak, tanggal, dan dokumen) terhadap ARKAS, Petunjuk Teknis BOSP, ketentuan perpajakan, serta standar harga (SSH/SBU) yang berlaku di daerah saya sebelum digunakan.',
+    'Kesalahan perhitungan, pelaporan, pajak, atau temuan pemeriksaan yang timbul dari penggunaan aplikasi ini tidak menjadi tanggung jawab pembuat aplikasi, dan saya tidak akan menuntut atau menyalahkan pembuat aplikasi atas hal tersebut.',
+    'Aplikasi diberikan sebagaimana adanya (as is), tanpa jaminan bebas kesalahan atau kesesuaian dengan aturan yang berlaku di kemudian hari.',
+    'Data sekolah diproses di perangkat saya sendiri; saya bertanggung jawab menjaga kerahasiaan dan cadangan data tersebut.',
+    'Saya tidak akan memperjualbelikan aplikasi ini, menghapus atau mengganti nama pembuatnya ("Didesain oleh Irfan Andi Gafur, M.Pd."), atau mengakuinya sebagai karya pihak lain.',
+    'Saya tidak membagikan file aplikasi ini kepada sekolah lain; operator sekolah lain dipersilakan mengisi pernyataan ini sendiri melalui laman ini.',
+  ];
+
+  const $ = (s) => document.querySelector(s);
+  $('#stmtList').innerHTML = POIN.map(t => `<li><span>${t}</span></li>`).join('');
+  const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const tglPanjang = (t) => `${t.getDate()} ${BULAN[t.getMonth()]} ${t.getFullYear()}`;
+  $('#tglHariIni').textContent = tglPanjang(new Date());
+
+  /* ===== Tanda tangan ===== */
+  function Pad(id){
+    const box = document.getElementById(id), cv = box.querySelector('canvas'), cx = cv.getContext('2d');
+    let drawing = false, last = null, strokes = [], cur = null;
+    const fit = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); redraw(); };
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+    function line(a, b){ cx.beginPath(); cx.moveTo(a.x * cv.width, a.y * cv.height); cx.lineTo(b.x * cv.width, b.y * cv.height); cx.stroke(); }
+    function style(){ cx.lineWidth = Math.max(2, cv.width / 260); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#10213f'; }
+    function redraw(){ cx.clearRect(0, 0, cv.width, cv.height); style(); strokes.forEach(s => { for (let i = 1; i < s.length; i++) line(s[i-1], s[i]); if (s.length === 1) line(s[0], { x: s[0].x + .002, y: s[0].y }); }); }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; last = pt(e); cur = [last]; strokes.push(cur); style(); line(last, { x: last.x + .002, y: last.y }); box.querySelector('.hint').hidden = true; box.classList.remove('bad'); });
+    cv.addEventListener('pointermove', (e) => { if (!drawing) return; const p = pt(e); line(last, p); cur.push(p); last = p; });
+    ['pointerup','pointercancel','pointerleave'].forEach(ev => cv.addEventListener(ev, () => { drawing = false; }));
+    return { id, box, fit, clear(){ strokes = []; redraw(); box.querySelector('.hint').hidden = false; }, empty: () => !strokes.some(s => s.length > 3),
+      png(){ const o = document.createElement('canvas'); o.width = 1000; o.height = 400; const c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 1000, 400); c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#10213f';
+        strokes.forEach(s => { c.beginPath(); s.forEach((p, i) => i ? c.lineTo(p.x * 1000, p.y * 400) : c.moveTo(p.x * 1000, p.y * 400)); if (s.length === 1) c.lineTo(s[0].x * 1000 + 2, s[0].y * 400); c.stroke(); });
+        return o.toDataURL('image/png'); } };
+  }
+  const pad = Pad('padOp');
+  pad.box.addEventListener('pointerdown', () => { const e = document.getElementById('formErr'); if (/Tanda tangan/.test(e.textContent)) e.hidden = true; });
+  ['#opNama','#sekolah','#agree'].forEach(s => document.querySelector(s).addEventListener('input', () => { document.querySelector(s).classList.remove('bad'); }));
+  requestAnimationFrame(() => pad.fit());
+  window.addEventListener('resize', () => pad.fit());
+  document.querySelector('[data-clear]').addEventListener('click', () => pad.clear());
+  $('#opNama').addEventListener('input', () => { $('#sigOpName').textContent = $('#opNama').value.trim() || 'Nama belum diisi'; });
+
+  /* ===== PDF ===== */
+  let lastPdf = null, lastName = '';
+  function buildPdf(d){
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const L = 20, R = 190, W = R - L; let y = 22;
+    const text = (s, x, yy, o = {}) => { doc.setFont('times', o.b ? 'bold' : 'normal'); doc.setFontSize(o.size || 11); doc.text(s, x, yy, o.opt || {}); };
+    const wrap = (s, x, w) => { doc.setFont('times', 'normal'); doc.setFontSize(11); doc.splitTextToSize(s, w).forEach(l => { if (y > 278) { doc.addPage(); y = 20; } doc.text(l, x, y); y += 5.2; }); };
+    text('SURAT PERNYATAAN', 105, y, { b: true, size: 14, opt: { align: 'center' } }); y += 6;
+    text('PENGGUNA APLIKASI ASISTEN SPJ BOSP', 105, y, { b: true, size: 13, opt: { align: 'center' } }); y += 5;
+    text(`Nomor pernyataan: ${d.kode}`, 105, y, { size: 10, opt: { align: 'center' } }); y += 4;
+    doc.setDrawColor(19, 40, 74); doc.setLineWidth(.6); doc.line(L, y, R, y); y += 9;
+    wrap('Saya yang bertanda tangan di bawah ini:', L, W); y += 1;
+    [['Nama lengkap', d.operator_nama], ['Jabatan', 'Operator ARKAS'], ['Asal sekolah', d.sekolah]].forEach(([k, v]) => {
+      text(k, L + 4, y); text(':', L + 40, y); const ls = doc.splitTextToSize(v || '-', W - 46); ls.forEach((l, i) => { text(l, L + 44, y, { b: i === 0 && k === 'Nama lengkap' }); if (i < ls.length - 1) y += 5; }); y += 5.6; });
+    y += 2; wrap('dengan ini menyatakan bahwa:', L, W); y += 1;
+    doc.setFontSize(11);
+    POIN.forEach((s, i) => { text(`${i + 1}.`, L + 2, y); doc.setFont('times', 'normal'); doc.splitTextToSize(s, W - 10).forEach(l => { if (y > 278) { doc.addPage(); y = 20; } text(l, L + 9, y); y += 5; }); y += .8; });
+    y += 2; wrap('Demikian pernyataan ini saya buat dengan sebenarnya, dalam keadaan sadar dan tanpa paksaan dari pihak mana pun, serta saya menerima segala konsekuensi dari penggunaan aplikasi ini.', L, W);
+    if (y > 232) { doc.addPage(); y = 24; }
+    const cx = 145;
+    y += 6; text(d.tanggal_panjang, cx, y, { opt: { align: 'center' } }); y += 5.5;
+    text('Operator ARKAS,', cx, y, { opt: { align: 'center' } }); y += 2;
+    doc.addImage(d.ttd, 'PNG', cx - 30, y, 60, 24); y += 29;
+    text(d.operator_nama, cx, y, { b: true, opt: { align: 'center' } });
+    doc.setFont('times', 'bold'); doc.setFontSize(11); const w = doc.getTextWidth(d.operator_nama); doc.setLineWidth(.2); doc.line(cx - w / 2, y + .9, cx + w / 2, y + .9);
+    y += 5.5; text(d.sekolah, cx, y, { size: 10, opt: { align: 'center', maxWidth: 80 } });
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110); doc.text(`Ditandatangani secara elektronik pada ${d.waktu_kirim} · Asisten SPJ BOSP · Didesain oleh Irfan Andi Gafur, M.Pd. · Halaman ${i} dari ${n}`, 105, 290, { align: 'center' }); doc.setTextColor(0); }
+    return doc;
+  }
+
+  /* ===== Kirim ===== */
+  const err = (m) => { const e = $('#formErr'); e.textContent = m; e.hidden = !m; if (m) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault(); err('');
+    const nama = $('#opNama').value.replace(/\s+/g, ' ').trim(), sekolah = $('#sekolah').value.replace(/\s+/g, ' ').trim();
+    $('#opNama').classList.toggle('bad', nama.length < 3); $('#sekolah').classList.toggle('bad', sekolah.length < 5);
+    if (nama.length < 3) { err('Isi nama lengkap Operator ARKAS.'); $('#opNama').focus(); return; }
+    if (sekolah.length < 5) { err('Isi nama asal sekolah dengan lengkap.'); $('#sekolah').focus(); return; }
+    if (!$('#agree').checked) { err('Centang persetujuan pernyataan terlebih dahulu.'); $('#agree').focus(); return; }
+    if (pad.empty()) { pad.box.classList.add('bad'); err('Tanda tangan Operator ARKAS belum dibuat.'); pad.box.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!window.jspdf) { err('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+    const btn = $('#send'); btn.disabled = true; const old = btn.innerHTML; btn.textContent = 'Mengirim…';
+    const now = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    const acak = Array.from(crypto.getRandomValues(new Uint8Array(3)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+    const d = {
+      operator_nama: nama, sekolah, setuju: 'Ya', situs: $('#situs').value,
+      tanggal_panjang: tglPanjang(now),
+      waktu_kirim: now.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+      kode: `ASP-${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}-${acak}`,
+      ttd: pad.png(),
+    };
+    try {
+      const doc = buildPdf(d); lastPdf = doc.output('blob');
+      const bersih = (s) => s.replace(/[\\/:*?"<>|]/g, '').slice(0, 60).replace(/[. ]+$/, '');
+      lastName = `Pernyataan Asisten SPJ BOSP - ${bersih(sekolah)} - ${bersih(nama)}.pdf`;
+      const b64 = doc.output('datauristring').split(',')[1];
+      const data = {}; ['kode','operator_nama','sekolah','waktu_kirim','setuju','situs'].forEach(k => data[k] = d[k] || '');
+      const r = await run('simpan', data, b64, lastName);
+      $('#dlPdf').href = r.pdfUrl;
+      $('#dlList').innerHTML = (r.unduhan || []).map(u => { const rel = !/^https?:/i.test(u.url); const fn = decodeURIComponent(u.url.split('/').pop()); return `<div class="dlc"><span class="muted">${esc(u.judul || 'Tahun anggaran')}</span><span class="yr">${esc(u.tahun)}</span><p>${esc(u.ket || '')}</p><a class="btn gold" href="${esc(u.url)}" ${rel ? `download="${esc(fn)}"` : 'target="_blank" rel="noopener"'}><svg class="ic"><use href="#i-download"/></svg>Unduh</a></div>`; }).join('');
+      save(); $('#app').hidden = true; $('#done').hidden = false; window.scrollTo({ top: 0 });
+    } catch (ex) {
+      console.error(ex);
+      err('Pernyataan belum terkirim: ' + (ex.message || ex) + ' Periksa koneksi internet lalu coba lagi. Tautan aplikasi diberikan setelah pernyataan terkirim.');
+    }
+    btn.disabled = false; btn.innerHTML = old;
+  });
+  function save(){ if (!lastPdf) return; try { const a = document.createElement('a'); a.href = URL.createObjectURL(lastPdf); a.download = lastName; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {} }
+  window.__pernyataan = { buildPdf };
+})();
+</script>
+</body>
+</html>

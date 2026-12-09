@@ -1024,7 +1024,34 @@ window.REFKODE = {"bos":[["02.02.01","Standar Isi","Pengembangan Perpustakaan","
         keg: (cx[1] + cx[2]) / 2, rek: (cx[2] + cx[3]) / 2, bukti: (cx[3] + cx[4]) / 2, ura: cx[4] + 18,
         numStart: cx[6] - 70, reP: cx[7], reK: cx[8],
       };
-      const anchors = body.filter((it) => it.x < X.keg && /^\d{2}-\d{2}-\d{4}$/.test(it.s.trim()));
+      // Tanggal kadang terlipat dua baris ("01-10-202" / "6") bila PDF dicetak dengan huruf pengganti yang lebih lebar.
+      // Potongan disatukan; posisi y diambil di tengah agar sejajar dengan isi baris lainnya.
+      const fullDate = /^\d{2}-\d{2}-\d{4}$/;
+      const anchors = [];
+      (() => {
+        const tg = body.filter((it) => it.x < X.keg).sort((a, b) => b.y - a.y);
+        const used = new Set();
+        tg.forEach((it, i) => {
+          if (used.has(it)) return;
+          const s = it.s.trim();
+          if (fullDate.test(s)) { anchors.push(it); return; }
+          if (!/^\d{1,2}(-\d{0,2}(-\d{0,3})?)?$/.test(s)) return;
+          let acc = s, last = it; const parts = [it];
+          for (let j = i + 1; j < tg.length && parts.length < 4; j++) {
+            const nx = tg[j];
+            if (used.has(nx) || last.y - nx.y > Math.max(16, (last.h || 8) * 1.9)) break;
+            if (!/^[\d-]+$/.test(nx.s.trim())) break;
+            acc += nx.s.trim(); parts.push(nx); last = nx;
+            if (fullDate.test(acc)) break;
+          }
+          if (!fullDate.test(acc)) return;
+          parts.forEach((p) => used.add(p));
+          const ys = parts.map((p) => p.y);
+          anchors.push({ x: it.x, y: (Math.max(...ys) + Math.min(...ys)) / 2, w: it.w, h: it.h, s: acc, joined: true });
+        });
+        anchors.sort((a, b) => b.y - a.y);
+      })();
+      if (anchors.some((a) => a.joined)) warnings.push({ type: 'warn', msg: `Hal. ${pi + 1}: tanggal BKU tercetak terlipat dua baris (huruf PDF lebih lebar dari biasanya); sudah disatukan otomatis. Periksa kembali tanggal transaksi.` });
       const totItem = body.find((it) => /^Jumlah$/i.test(it.s.trim()) && it.x > X.ura - 5 && it.x < X.numStart);
       const stops = anchors.map((a) => ({ y: a.y, a })).concat(totItem ? [{ y: totItem.y, tot: true }] : []).sort((a, b) => b.y - a.y);
       const endY = totItem ? totItem.y - 6 : floorY;
@@ -1066,8 +1093,10 @@ window.REFKODE = {"bos":[["02.02.01","Standar Isi","Pengembangan Perpustakaan","
         }
         const col = { tgl: [], keg: [], rek: [], bukti: [], ura: [], p: [], k: [], s: [] };
         for (const it of its) {
-          const x = it.x, re = it.x + it.w;
-          if (x >= X.numStart && isNum(it.s)) { if (re < X.reP) col.p.push(it); else if (re < X.reK) col.k.push(it); else col.s.push(it); }
+          const re = it.x + it.w;
+          // kolom kiri (tanggal, kegiatan, rekening, bukti) memakai titik tengah teks: tahan terhadap huruf yang lebih lebar
+          const x = it.x < X.ura ? Math.min(it.x + it.w / 2, X.ura - 0.01) : it.x;
+          if (it.x >= X.numStart && isNum(it.s)) { if (re < X.reP) col.p.push(it); else if (re < X.reK) col.k.push(it); else col.s.push(it); }
           else if (x < X.keg) col.tgl.push(it);
           else if (x < X.rek) col.keg.push(it);
           else if (x < X.bukti) col.rek.push(it);

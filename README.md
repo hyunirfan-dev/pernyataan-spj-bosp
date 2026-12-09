@@ -2,13 +2,14 @@
 
 Didesain oleh **Irfan Andi Gafur, M.Pd.** · Media pembelajaran: [Ruang Belajar Seru](https://hyunirfan-dev.github.io/ruang-belajarr/)
 
-Situs ini meminta **Operator ARKAS** mengisi nama lengkap dan asal sekolah, mencentang pernyataan, dan membubuhkan tanda tangan. Tanpa kode akses. Setelah terkirim, operator langsung mendapat tautan unduhan tiga aplikasi:
+Situs ini meminta **Operator ARKAS** mengisi nama lengkap dan asal sekolah, mencentang pernyataan, dan membubuhkan tanda tangan. Tanpa kode akses. Setelah terkirim, operator langsung mendapat tautan unduhan empat aplikasi:
 
 | Aplikasi | File di folder `unduh/` |
 |---|---|
 | Asisten SPJ BOSP Reguler 2026 (Umum) | `Asisten-SPJ-BOSP-2026-Umum.html` |
 | Asisten SPJ BOSP Reguler 2027 (Umum) | `Asisten-SPJ-BOSP-2027-Umum.html` |
 | Asisten SPJ BOS Kinerja 2026 (Umum) | `Asisten-SPJ-BOS-Kinerja-2026-Umum.html` |
+| Asisten SPJ BOSP SMA Provinsi Riau 2026 (SMA/SMK/SLB) | `Asisten-SPJ-BOSP-SMA-Provinsi-Riau-2026.html` |
 
 | Bagian | Tempat |
 |---|---|
@@ -21,7 +22,7 @@ Situs ini meminta **Operator ARKAS** mengisi nama lengkap dan asal sekolah, menc
 index.html          halaman pernyataan untuk Operator ARKAS (tanpa kode akses)
 admin.html          halaman admin: cari, urut, CSV, cetak, hapus
 config.js           alamat server Apps Script (API_URL)
-unduh/              tiga file aplikasi
+unduh/              empat file aplikasi
 apps-script/Kode.gs kode server (salinan tanpa kata sandi admin)
 robots.txt          meminta mesin pencari tidak mengindeks situs
 .nojekyll           agar GitHub Pages menyajikan file apa adanya

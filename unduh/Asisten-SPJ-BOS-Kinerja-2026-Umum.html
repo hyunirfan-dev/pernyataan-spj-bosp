@@ -1171,6 +1171,7 @@ window.REFKODE = {"bos":[["02.02.01","Standar Isi","Pengembangan Perpustakaan","
   // Kode program seperti contoh SIMPELBOSP
   function kodeProgram(r, mode) {
     if (mode === 'full') return r.program;
+    if (r.kodeAsli) return /^\d+$/.test(r.kodeAsli) && r.level < 3 ? Number(r.kodeAsli) : r.kodeAsli;
     const segs = r.program.split('.').filter(Boolean);
     if (r.level === 4) return r.program;
     if (r.level === 3) return segs.slice(0, 2).join('.') + '.';
@@ -2973,12 +2974,118 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
     $('#inLogo' + k).addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const L = await readLogo(f); const sz = { ...(PROFIL.logoUkuran || {}), [k.toLowerCase()]: { w: L.w, h: L.h } }; PROFIL['logo' + k] = L.data; PROFIL.logoUkuran = sz; if (state) { state.settings['logo' + k] = L.data; state.settings.logoUkuran = sz; persist(); } saveProfil(); brand(); toast('Logo disimpan.'); } catch (err) { toast(err.message); } });
     $('#rm' + k).addEventListener('click', () => { PROFIL['logo' + k] = ''; if (state) { state.settings['logo' + k] = ''; persist(); } saveProfil(); brand(); });
   });
+  /* ---------- Excel RKAS & BKU (format SIMPELBOSP) ---------- */
+  const xv = (c) => { const v = c ? c.value : null; if (v == null) return ''; if (v instanceof Date) return v; if (typeof v === 'object') { if (v.richText) return v.richText.map(x => x.text).join(''); if (v.result != null) return v.result; if (v.text != null) return String(v.text); return ''; } return v; };
+  const txt = (v) => (v instanceof Date ? v : String(v ?? '').replace(/\s+/g, ' ').trim());
+  const numId = (v) => {
+    if (typeof v === 'number') return v;
+    let s = String(v ?? '').trim(); if (!s) return null;
+    const neg = /^-/.test(s); s = s.replace(/^-/, '').replace(/^Rp\.?\s*/i, '');
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '.');
+    const n = parseFloat(s); return isNaN(n) ? null : (neg ? -n : n);
+  };
+  const satuanRapi = (s) => txt(s).replace(/([A-Za-z])\s([a-z]{1,3})(?=\s|$)/g, '$1$2');
+  async function readSheets(file){
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+    return wb.worksheets.map(ws => {
+      const rows = []; const n = Math.max(ws.columnCount || 0, 12);
+      ws.eachRow({ includeEmpty: true }, (row, rn) => { const a = []; for (let i = 1; i <= n; i++) a.push(xv(row.getCell(i))); rows[rn - 1] = a; });
+      for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+      return { name: ws.name, rows };
+    });
+  }
+  function progNorm(kode){
+    const k = String(kode || '').replace(/\s/g, ''); let m;
+    if ((m = k.match(/^(\d{2})\.(\d{2})\.(\d+)\.?$/))) return { level: 3, program: `${m[1]}.${m[2]}.${m[3].padStart(2, '0')}.` };
+    if ((m = k.match(/^(\d{2})\.(\d{2})\.?$/))) return { level: 2, program: `${m[1]}.${m[2]}.` };
+    if ((m = k.match(/^(\d{2})\.$/)) || (m = k.match(/^(\d)$/))) return { level: 1, program: m[1].padStart(2, '0') + '.' };
+    if ((m = k.match(/^(\d)(\d{1,2})$/))) return { level: 2, program: `0${m[1]}.${m[2].padStart(2, '0')}.` };
+    return { level: 3, program: k };
+  }
+  function rkasFromSheets(sheets, fileName){
+    for (const sh of sheets) {
+      const R = sh.rows;
+      const h = R.findIndex(r => r.some(c => /kode\s*rekening/i.test(txt(c))) && r.some(c => /uraian/i.test(txt(c))));
+      if (h < 0) continue;
+      const H = R[h].map(c => String(txt(c))), H2 = (R[h + 1] || []).map(c => String(txt(c)));
+      const col = (re, row) => (row || H).findIndex(c => re.test(c));
+      const C = { no: col(/^no/i), rek: col(/kode\s*rekening/i), prog: col(/kode\s*program/i), ura: col(/uraian/i), vol: col(/^volume$/i, H2), sat: col(/^satuan$/i, H2), tarif: col(/tarif/i, H2), jml: col(/^jumlah$/i), t1: -1, t2: -1 };
+      if (C.vol < 0) C.vol = col(/volume|rincian/i);
+      if (C.sat < 0) C.sat = C.vol + 1; if (C.tarif < 0) C.tarif = C.vol + 2; if (C.jml < 0) C.jml = C.tarif + 1;
+      C.t1 = H2.findIndex((c, i) => i > C.jml && c === '1'); C.t2 = H2.findIndex((c, i) => i > C.t1 && c === '2');
+      if (C.t1 < 0) C.t1 = C.jml + 1; if (C.t2 < 0) C.t2 = C.t1 + 1;
+      const meta = { npsn: '', sekolah: '', alamat: '', kabupaten: '', provinsi: 'Riau', tahun: ((fileName || '').match(/20\d\d/) || [''])[0], sumberDana: 'BOSP Reguler', tahap: '', judul: /perubahan/i.test(fileName || '') ? 'RKAS Perubahan' : 'RKAS' };
+      for (let i = 0; i < h; i++) { const r = R[i].map(c => String(txt(c))); const j = r.findIndex(c => /^npsn$/i.test(c)); if (j >= 0 && r[j + 1]) meta.npsn = r[j + 1]; const y = r.join(' ').match(/tahun\s*(anggaran)?\s*:?\s*(20\d\d)/i); if (y) meta.tahun = y[2]; }
+      const rows = []; let total = null; const warnings = [];
+      for (let i = h + 1; i < R.length; i++) {
+        const r = R[i]; const a = String(txt(r[C.no >= 0 ? C.no : 0]));
+        if (/^jumlah$/i.test(a)) { total = { jumlah: numId(r[C.jml]), t1: numId(r[C.t1]), t2: numId(r[C.t2]) }; break; }
+        const no = parseInt(a); if (isNaN(no) || !String(txt(r[C.ura]))) continue;
+        let rek = String(txt(r[C.rek])).replace(/\s/g, ''), kode = String(txt(r[C.prog])).replace(/\s/g, '');
+        if (rek && !/\./.test(rek)) { kode = kode || rek; rek = ''; }
+        const pn = progNorm(kode), isItem = !!rek;
+        rows.push({ no, rekening: rek, program: pn.program, kodeAsli: kode, uraian: String(txt(r[C.ura])), volume: isItem ? numId(r[C.vol]) : null, satuan: isItem ? satuanRapi(r[C.sat]) : '', tarif: isItem ? numId(r[C.tarif]) : null, jumlah: numId(r[C.jml]) || 0, t1: numId(r[C.t1]) || 0, t2: numId(r[C.t2]) || 0, page: 0, level: isItem ? 4 : pn.level });
+      }
+      if (!rows.length) continue;
+      rows.sort((a, b) => a.no - b.no);
+      const items = rows.filter(r => r.level === 4), sum = (arr, k) => arr.reduce((s2, r) => s2 + (r[k] || 0), 0), f = K.rp;
+      rows.forEach((r, i) => {
+        if (i > 0 && r.no !== rows[i - 1].no + 1) warnings.push({ type: 'warn', msg: `Nomor urut melompat dari ${rows[i - 1].no} ke ${r.no}.` });
+        if (r.level === 4) {
+          if (r.volume != null && r.tarif != null && Math.round(r.volume * r.tarif) !== Math.round(r.jumlah)) warnings.push({ type: 'warn', no: r.no, msg: `Baris ${r.no} (${r.uraian.slice(0, 40)}): volume × tarif = ${f(r.volume * r.tarif)}, tetapi jumlah ${f(r.jumlah)}.` });
+          if (Math.round((r.t1 || 0) + (r.t2 || 0)) !== Math.round(r.jumlah || 0)) warnings.push({ type: 'warn', no: r.no, msg: `Baris ${r.no}: Tahap 1 + Tahap 2 ≠ jumlah ${f(r.jumlah)}.` });
+        } else {
+          let s2 = 0; for (let j = i + 1; j < rows.length && rows[j].level > r.level; j++) if (rows[j].level === 4) s2 += rows[j].jumlah || 0;
+          if (Math.round(s2) !== Math.round(r.jumlah || 0)) warnings.push({ type: 'err', no: r.no, msg: `Baris ${r.no} (${r.uraian.slice(0, 40)}): subtotal ${f(r.jumlah)} ≠ jumlah rincian ${f(s2)}.` });
+        }
+      });
+      const tc = { jumlah: sum(items, 'jumlah'), t1: sum(items, 't1'), t2: sum(items, 't2') };
+      if (total && Math.round(tc.jumlah) !== Math.round(total.jumlah || 0)) warnings.push({ type: 'err', msg: `Total rincian ${f(tc.jumlah)} ≠ total di Excel ${f(total.jumlah)}.` });
+      return { kind: 'RKAS', meta, rows, total: total && total.jumlah != null ? total : tc, totalCalc: tc, warnings };
+    }
+    throw new Error('Sheet RKAS (kolom Kode Rekening, Kode Program, Uraian) tidak ditemukan. Gunakan Excel RKAS format SIMPELBOSP.');
+  }
+  function toDMY(v){
+    if (v instanceof Date) return { d: v.getUTCDate(), m: v.getUTCMonth() + 1, y: v.getUTCFullYear() };
+    if (typeof v === 'number' && v > 30000 && v < 60000) { const dt = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return { d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: dt.getUTCFullYear() }; }
+    const s = String(v || '').trim(); let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (m) return { d: +m[1], m: +m[2], y: +m[3] };
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return { d: +m[3], m: +m[2], y: +m[1] };
+    return null;
+  }
+  function bkuFromSheets(sheets){
+    for (const sh of sheets) {
+      const R = sh.rows;
+      const h = R.findIndex(r => r.some(c => /^uraian$/i.test(String(txt(c)))) && r.some(c => /saldo/i.test(String(txt(c)))));
+      if (h < 0) continue;
+      const H = R[h].map(c => String(txt(c))), col = (re) => H.findIndex(c => re.test(c));
+      const C = { tgl: col(/tanggal/i), keg: col(/kegiatan/i), rek: col(/rekening/i), bukti: col(/bukti/i), ura: col(/^uraian$/i), p: col(/penerimaan/i), k: col(/pengeluaran/i), s: col(/saldo/i) };
+      const meta = { npsn: '', sekolah: '', alamat: '', kabupaten: '', provinsi: 'Riau', sumberDana: 'BOSP Reguler', bulan: '', tahun: '' };
+      for (let i = 0; i < h; i++) { const r = R[i].map(c => String(txt(c))); const j = r.findIndex(c => /^npsn$/i.test(c)); if (j >= 0 && r[j + 1]) meta.npsn = r[j + 1]; }
+      const rows = []; let total = null; const warnings = [];
+      for (let i = h + 1; i < R.length; i++) {
+        const r = R[i];
+        if (r.slice(0, 3).some(c => /^jumlah$/i.test(String(txt(c))))) { total = { penerimaan: numId(r[C.p]) || 0, pengeluaran: numId(r[C.k]) || 0, saldo: numId(r[C.s]) }; break; }
+        const d = toDMY(r[C.tgl]); if (!d) continue;
+        const dd = String(d.d).padStart(2, '0'), mm = String(d.m).padStart(2, '0');
+        rows.push({ tanggal: `${dd}-${mm}-${d.y}`, date: d, kegiatan: String(txt(r[C.keg])).replace(/\s/g, ''), rekening: String(txt(r[C.rek])).replace(/\s/g, ''), bukti: String(txt(r[C.bukti])).replace(/\s/g, ''), uraian: String(txt(r[C.ura])), penerimaan: numId(r[C.p]) || 0, pengeluaran: numId(r[C.k]) || 0, saldo: numId(r[C.s]), page: 0 });
+      }
+      if (!rows.length) continue;
+      const cnt = {}; rows.forEach(r => { const k = r.date.m + '-' + r.date.y; cnt[k] = (cnt[k] || 0) + 1; });
+      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0].split('-');
+      meta.bulan = K.BULAN[Number(top[0]) - 1].toUpperCase(); meta.tahun = top[1];
+      let run = 0;
+      rows.forEach((r, i) => { run = run + r.penerimaan - r.pengeluaran; r.saldoCalc = run; if (r.saldo != null && Math.round(r.saldo) !== Math.round(run)) warnings.push({ type: 'err', no: i + 1, msg: `Baris ${i + 1} (${r.uraian.slice(0, 40)}): saldo ${K.rp(r.saldo)} ≠ hasil hitung ${K.rp(run)}.` }); });
+      const tp = rows.reduce((a, r) => a + r.penerimaan, 0), tk = rows.reduce((a, r) => a + r.pengeluaran, 0);
+      return { kind: 'BKU', meta, rows, total: total || { penerimaan: tp, pengeluaran: tk, saldo: run }, totalCalc: { penerimaan: tp, pengeluaran: tk, saldo: run }, warnings };
+    }
+    throw new Error('Sheet BKU (kolom TANGGAL, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) tidak ditemukan. Gunakan Excel BKU format SIMPELBOSP.');
+  }
   async function loadRkas(file){
     $('#stRkas').className='st'; $('#stRkas').textContent='Membaca ' + file.name + '…';
     try {
-      const pages = await readPdf(file);
-      if (ArkasParser.detect(pages) !== 'RKAS') throw new Error('File ini bukan RKAS per tahap dari ARKAS.');
-      const rk = ArkasParser.parseRKAS(pages);
+      let rk;
+      if (/\.xlsx$/i.test(file.name)) rk = rkasFromSheets(await readSheets(file), file.name);
+      else { const pages = await readPdf(file); if (ArkasParser.detect(pages) !== 'RKAS') throw new Error('File ini bukan RKAS per tahap dari ARKAS.'); rk = ArkasParser.parseRKAS(pages); }
       rkasPending = rk; rkasName = file.name;
       $('#stRkas').className='st ok'; $('#stRkas').textContent = `${file.name}: ${rk.meta.sumberDana} ${rk.meta.tahun}, ${rk.rows.filter(r=>r.level===4).length} rincian, total Rp ${K.rp(rk.total.jumlah)}.`;
       if (state) { state.rkas = rk; state.rkasName = file.name; applyRkasFill(); persist(); }
@@ -2990,10 +3097,9 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
   async function loadBku(file){
     $('#stBku').className='st'; $('#stBku').textContent='Membaca ' + file.name + '…';
     try {
-      const pages = await readPdf(file);
-      if (ArkasParser.detect(pages) !== 'BKU') throw new Error('File ini bukan BKU dari ARKAS.');
-      const bku = ArkasParser.parseBKU(pages);
-      bku.meta.draft = !!pages.draft;
+      let bku;
+      if (/\.xlsx$/i.test(file.name)) bku = bkuFromSheets(await readSheets(file));
+      else { const pages = await readPdf(file); if (ArkasParser.detect(pages) !== 'BKU') throw new Error('File ini bukan BKU dari ARKAS.'); bku = ArkasParser.parseBKU(pages); bku.meta.draft = !!pages.draft; }
       const rk = rkasPending || (state && state.rkas) || null;
       const built = K.buildGroups(bku, {rkas: rk, kegiatan: KEGIATAN});
       if (!built.groups.length) throw new Error('Tidak ada transaksi pengeluaran di BKU ini.');
@@ -3187,7 +3293,54 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
   }
 
   /* ---------- dasbor ---------- */
+  /* ---------- standar biaya Pemprov Riau (dasbor) ---------- */
+  let stdInit = false;
+  function renderStd(){
+    const S0 = window.RiauStd; if (!S0 || !$('#stdCard')) return;
+    if (!stdInit) {
+      stdInit = true;
+      $('#sbuSrc').textContent = 'Sumber: ' + S0.SRC.sbu + '. Nilai adalah batas tertinggi per satuan.';
+      let g0 = '';
+      $('#sbuTable').innerHTML = `<thead><tr><th>Uraian</th><th class="n">Batas tertinggi (Rp)</th><th>Satuan</th><th>Catatan</th></tr></thead><tbody>${S0.SBU.map(x => { const hd = x.g !== g0 ? `<tr><td colspan="4"><b>${esc(x.g)}</b></td></tr>` : ''; g0 = x.g; return hd + `<tr><td>${esc(x.t)}</td><td class="n">${K.rp(x.max)}</td><td>${esc(x.sat)}</td><td class="muted">${esc(x.note || '')}</td></tr>`; }).join('')}</tbody>`;
+      const D = S0.DALAM;
+      $('#pdIn').innerHTML = `<p class="muted" style="margin:0">Sumber: ${esc(S0.SRC.perjadin)}.</p>
+        <div class="stats">
+          <div class="stat"><span class="k">${ic('wallet')}Uang harian dalam daerah</span><span class="v">${K.rp(D.harian)}</span><small>per orang per hari</small></div>
+          <div class="stat"><span class="k">${ic('home')}Penginapan dalam daerah</span><span class="v">${K.rp(D.inapGolIV)}</span><small>Eselon III/Gol IV · Gol III ke bawah ${K.rp(D.inapGolIII)}</small></div>
+          <div class="stat"><span class="k">${ic('calendar')}Dalam kota Pekanbaru &gt; 8 jam</span><span class="v">${K.rp(D.pekanbaru8jam)}</span><small>per orang per hari</small></div>
+        </div>
+        <h3 style="margin-top:6px">Transport darat pulang-pergi dari Pekanbaru</h3>
+        <div class="tbl nomin"><table><thead><tr><th>Tujuan</th><th class="n">Tarif (Rp)</th></tr></thead><tbody>${S0.KAB.concat(S0.SUMATRA).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="n">${K.rp(v)}</td></tr>`).join('')}</tbody></table></div>
+        <span class="muted">Tarif transport adalah estimasi dan boleh dilampaui sesuai harga pasar (Pasal 10 ayat 4).</span>
+        <h3 style="margin-top:6px">Uang harian dan penginapan luar daerah</h3>
+        <input type="text" id="provQ" placeholder="Saring provinsi, misalnya Sumatera Barat" aria-label="Saring provinsi">
+        <div class="tbl nomin"><table id="provT"></table></div>`;
+      renderProv('');
+    }
+    const rk = rkasNow(), box = $('#stdAudit');
+    if (!rk) box.innerHTML = '<p class="muted" style="margin:0">Impor RKAS untuk melihat baris yang tarifnya di atas standar biaya Pemprov Riau.</p>';
+    else {
+      const au = S0.auditRkas(rk), over = au.filter(a => a.over);
+      const row = (a) => `<tr><td class="n">${a.r.no}</td><td>${esc(a.r.uraian)}<div class="src">${esc(a.r.program)} · ${esc(a.r.rekening)}</div></td><td>${esc(a.r.satuan || '')}</td><td class="n">${K.rp(a.r.tarif)}</td><td class="n">${K.rp(a.rule.max)}</td><td>${a.over ? `<span class="chip ${a.rule.lvl === 'info' ? 'warn' : 'err'} dot">${a.rule.lvl === 'info' ? 'Di atas estimasi' : 'Di atas batas'}</span>` : '<span class="chip ok dot">Sesuai</span>'}<div class="src">${esc(a.rule.t)}</div></td></tr>`;
+      const head = '<thead><tr><th class="n">No</th><th>Uraian RKAS</th><th>Satuan</th><th class="n">Tarif RKAS</th><th class="n">Batas Riau</th><th>Status</th></tr></thead>';
+      box.innerHTML = `<div class="stats">
+          <div class="stat"><span class="k">${ic('list')}Baris RKAS yang punya acuan</span><span class="v">${au.length}</span><small>honor, konsumsi, perjalanan dinas, tenaga harian</small></div>
+          <div class="stat"><span class="k">${ic('check')}Sesuai standar</span><span class="v">${au.length - over.length}</span><small>tarif tidak melebihi batas</small></div>
+          <div class="stat"><span class="k">${ic('alert')}Di atas standar</span><span class="v">${over.length}</span><small>${over.length ? 'perlu dicek atau diberi dasar' : 'tidak ada'}</small></div>
+        </div>
+        ${over.length ? `<div class="tbl nomin"><table>${head}<tbody>${over.map(row).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Tidak ada tarif RKAS yang melebihi standar biaya yang dicek.</p>'}
+        ${au.length ? `<details class="acc"><summary>${ic('list')}Semua baris RKAS yang punya acuan (${au.length})</summary><div class="in"><div class="tbl nomin"><table>${head}<tbody>${au.map(row).join('')}</tbody></table></div></div></details>` : ''}`;
+    }
+  }
+  function renderProv(q){
+    const S0 = window.RiauStd, t = $('#provT'); if (!t) return;
+    const qq = String(q || '').toLowerCase();
+    const list = S0.PROV.filter(p => !qq || p[0].toLowerCase().includes(qq));
+    t.innerHTML = `<thead><tr><th>Provinsi</th><th class="n">Uang harian</th><th class="n">Diklat</th><th class="n">Inap Eselon III/Gol IV</th><th class="n">Inap Gol III ke bawah</th></tr></thead><tbody>${list.map(p => `<tr><td>${esc(p[0])}</td><td class="n">${K.rp(p[1])}</td><td class="n">${K.rp(p[2])}</td><td class="n">${K.rp(p[5])}</td><td class="n">${K.rp(p[6])}</td></tr>`).join('')}</tbody>`;
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'provQ') renderProv(e.target.value); });
   function renderDash(){
+    renderStd();
     const has = !!state, kp = komponen(), rk = rkasNow();
     $('#dashStats').hidden = !has;
     if (has) {
@@ -3348,6 +3501,7 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
       if (errs.length) errs.slice(0, 8).forEach(e => msgs.push(['err', e])); else msgs.push(['ok', 'Semua transaksi BKU cocok dengan kegiatan, kode rekening, dan pagu di RKAS.']);
     }
     (state.taxWarnings || []).forEach(w => msgs.push(['warn', w]));
+    if (state.rkas && window.RiauStd) { const au = RiauStd.auditRkas(state.rkas).filter(a => a.over); if (au.length) msgs.push(['warn', `${au.length} baris RKAS bertarif di atas standar biaya Pemprov Riau (SBU/perjalanan dinas). Lihat kartu "Standar biaya Pemerintah Provinsi Riau" di Dasbor.`]); }
     $('#susMsgs').innerHTML = msgs.map(([l, t]) => `<li class="${l}">${esc(t)}</li>`).join('');
   }
 
@@ -3515,6 +3669,10 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
       </div>`;
   }
   function limHTML(it){
+    if (window.RiauStd) {
+      const r0 = RiauStd.ruleFor(it);
+      if (r0) { const over = Number(it.harga) > r0.max + 0.5; return `<div class="lim ${over ? 'over' : 'ok'}">${ic(over ? 'alert' : 'check')} Batas ${r0.src === 'perjadin' ? 'perjalanan dinas' : 'SBU'} Pemprov Riau (${esc(r0.t)}): Rp ${K.rp(r0.max)} per ${esc(r0.sat || '-')}${over ? (r0.lvl === 'info' ? ' · tarif estimasi, boleh dilampaui sesuai harga pasar' : ' · harga satuan melebihi batas') : ''}</div>`; }
+    }
     if (!window.CariRef || !CariRef.REF.ready) return '';
     const b = CariRef.batas(it.rekening, it.uraian);
     if (!b) return `<div class="lim"><button class="btn plain sm" type="button" data-cari="${esc(it.uraian)}" data-rek="${esc(it.rekening)}">${ic('search')}Cari di SSH/SBU</button></div>`;
@@ -3768,6 +3926,12 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
     kp.list.forEach(x => s6.addRow([x.kode, x.nama, x.pagu, Math.round(x.pct * 10) / 10, x.real, x.lim ? (x.lim.max != null ? `maksimal ${x.lim.max}%` : `minimal ${x.lim.min}%`) : '', x.lim && state.rkas ? (x.ok ? 'Sesuai' : 'Tidak sesuai') : '']));
     ['C', 'E'].forEach(c => s6.getColumn(c).numFmt = '#,##0');
     s6.addRow([]); s6.addRow(['', 'Batas menurut Permendikdasmen Nomor 8 Tahun 2026 (BOS Reguler, sekolah negeri).']);
+    if (state.rkas && window.RiauStd) {
+      const sR = wb.addWorksheet('Cek Standar Riau'); head(sR, [['No', 6], ['Kode Kegiatan', 12], ['Kode Rekening', 18], ['Uraian', 46], ['Satuan', 12], ['Tarif RKAS', 13], ['Batas Riau', 13], ['Acuan', 46], ['Status', 14]]);
+      RiauStd.auditRkas(state.rkas).forEach(a => sR.addRow([a.r.no, a.r.program, a.r.rekening, a.r.uraian, a.r.satuan, a.r.tarif, a.rule.max, a.rule.t, a.over ? 'Di atas batas' : 'Sesuai']));
+      ['F', 'G'].forEach(c => sR.getColumn(c).numFmt = '#,##0');
+      sR.addRow([]); sR.addRow(['', '', '', 'Sumber: ' + RiauStd.SRC.sbu + '; ' + RiauStd.SRC.perjadin + '.']);
+    }
     const s7 = wb.addWorksheet('Pajak'); head(s7, [['Jenis pajak', 16], ['Dipungut/dipotong', 18], ['Disetor', 16], ['Selisih', 14]]);
     pajakBulan().forEach(x => s7.addRow([x.jenis, x.terima, x.setor, x.terima - x.setor])); ['B', 'C', 'D'].forEach(c => s7.getColumn(c).numFmt = '#,##0');
     const sd = wb.addWorksheet('_data'); sd.state = 'hidden';
@@ -3854,7 +4018,10 @@ window.KEGIATAN = {"06.29.02.": "Implementasi sistem penjaminan mutu internal Sa
   // cek tarif RKAS
   function cekRows(){
     const rk = rkasNow(); if (!rk || !C.REF.ready) return null;
-    return rk.rows.filter(r => r.level === 4).map(r => { const b = C.batas(r.rekening, r.uraian); let st = 'none'; if (b) st = (r.tarif || 0) > b.harga ? 'over' : 'ok'; if (b && !b.exact) st = (r.tarif || 0) > b.harga ? 'mirip' : 'ok'; return { r, b, st }; });
+    return rk.rows.filter(r => r.level === 4).map(r => {
+      const r0 = window.RiauStd && RiauStd.ruleFor({ uraian: r.uraian, rekening: r.rekening, satuan: r.satuan, harga: r.tarif });
+      if (r0) { const b = { harga: r0.max, satuan: r0.sat, src: r0.src === 'perjadin' ? 'Perjadin Riau' : 'SBU Riau', exact: r0.lvl !== 'info', item: { uraian: r0.t } }; const ov = (r.tarif || 0) > r0.max + 0.5; return { r, b, st: ov ? (b.exact ? 'over' : 'mirip') : 'ok' }; }
+      const b = C.batas(r.rekening, r.uraian); let st = 'none'; if (b) st = (r.tarif || 0) > b.harga ? 'over' : 'ok'; if (b && !b.exact) st = (r.tarif || 0) > b.harga ? 'mirip' : 'ok'; return { r, b, st }; });
   }
   function renderCek(){
     const rows = cekRows();

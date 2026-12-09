@@ -89,7 +89,7 @@ input.bad,select.bad{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft
 .rb b{display:block;font:700 17px/1.25 var(--f-display)}
 .rb span{color:var(--muted);font-size:13.5px}
 .rb .go{font-weight:600;color:var(--accent);white-space:nowrap}
-.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;width:100%}
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;width:100%}
 .dlc{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;grid-template-rows:auto auto 1fr auto;text-align:left;background:var(--paper)}
 .dlc .yr{font:700 28px/1 var(--f-display);color:var(--navy)}
 :root[data-theme="dark"] .dlc .yr{color:var(--accent)}
@@ -122,7 +122,7 @@ footer b{color:var(--ink)}
 <!-- ======== FORMULIR ======== -->
 <main class="wrap" id="app">
   <div class="card">
-    <p class="lede" style="color:var(--ink)">Asisten SPJ BOSP adalah aplikasi bantu yang dibagikan secara cuma-cuma untuk membantu menyusun SPJ dari data ARKAS. Sebelum mengunduh, <b>Operator ARKAS</b> cukup mengisi nama lengkap dan asal sekolah, mencentang pernyataan, lalu membubuhkan tanda tangan. Setelah dikirim, Anda langsung mendapat tautan unduhan <b>tiga aplikasi</b>: SPJ BOSP Reguler 2026, SPJ BOSP Reguler 2027, dan SPJ BOS Kinerja 2026.</p>
+    <p class="lede" style="color:var(--ink)">Asisten SPJ BOSP adalah aplikasi bantu yang dibagikan secara cuma-cuma untuk membantu menyusun SPJ dari data ARKAS. Sebelum mengunduh, <b>Operator ARKAS</b> cukup mengisi nama lengkap dan asal sekolah, mencentang pernyataan, lalu membubuhkan tanda tangan. Setelah dikirim, Anda langsung mendapat tautan unduhan <b>empat aplikasi</b>: SPJ BOSP Reguler 2026, SPJ BOSP Reguler 2027, SPJ BOS Kinerja 2026, dan SPJ BOSP SMA Provinsi Riau 2026.</p>
     <div class="cfg-warn" id="cfgWarn" hidden>Alamat server belum diatur. Isi <code>API_URL</code> di file <code>config.js</code>.</div>
   </div>
 
@@ -163,10 +163,10 @@ footer b{color:var(--ink)}
   <div class="card done">
     <span class="seal"><svg class="ic"><use href="#i-check"/></svg></span>
     <h2>Pernyataan berhasil dikirim</h2>
-    <p class="lede" id="doneTxt">Terima kasih. Salinan PDF pernyataan sudah terunduh ke perangkat Anda. Silakan unduh ketiga aplikasi di bawah ini.</p>
+    <p class="lede" id="doneTxt">Terima kasih. Salinan PDF pernyataan sudah terunduh ke perangkat Anda. Silakan unduh aplikasi yang sesuai di bawah ini.</p>
     <div class="dls" id="dlList"></div>
     <a class="btn ghost" id="dlPdf" href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg>Buka PDF pernyataan</a>
-    <p class="muted" style="margin:0">Setiap aplikasi berupa satu file HTML. Buka dengan Chrome atau Edge, lalu isi profil sekolah di tab "Impor data". Pakai file 2027 untuk SPJ tahun anggaran 2027 (memuat SSH dan SBU 2027), dan file BOS Kinerja khusus untuk dana BOS Kinerja.</p>
+    <p class="muted" style="margin:0">Setiap aplikasi berupa satu file HTML. Buka dengan Chrome atau Edge, lalu isi profil sekolah di tab "Impor data". Tiga aplikasi pertama memakai SSH dan SBU Kabupaten Kampar untuk sekolah kewenangan kabupaten (PAUD, SD, SMP, Kesetaraan): pakai file 2027 untuk tahun anggaran 2027 dan file BOS Kinerja khusus untuk dana BOS Kinerja. SMA, SMK, dan SLB memakai aplikasi Provinsi Riau (SSH, SBU, dan Pergub Riau).</p>
   </div>
   <a class="rb" href="https://hyunirfan-dev.github.io/ruang-belajarr/" target="_blank" rel="noopener"><span class="seal"><svg class="ic"><use href="#i-play"/></svg></span><span><b>Kunjungi Ruang Belajar Seru</b><span>Media pembelajaran interaktif, game edukasi, dan video animasi karya Irfan Andi Gafur, M.Pd. Bebas dipakai untuk kelas Bapak/Ibu.</span></span><span class="go">Buka laman →</span></a>
 </main>
